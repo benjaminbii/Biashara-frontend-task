@@ -1,1 +1,126 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+ 
+/*
+  Design tokens from the brief. Declaring them in @theme makes Tailwind
+  generate utilities for them (bg-brand, text-ink, rounded-card, ...), so
+  components never contain raw hex values and a rebrand is a one-file change.
+*/
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+ 
+  --color-brand: #5e17eb; /* primary: buttons, highlights */
+  --color-accent: #ff7a1f; /* accent: badges, small highlights */
+  --color-ink: #1d0b45; /* navy: main text */
+  --color-lavender: #f4edff; /* light backgrounds */
+  --color-muted: #5b5475; /* secondary text */
+  --color-line: #e7e3f0; /* borders */
+ 
+  /* Derived tokens (not in the brief, chosen for hover states and contrast) */
+  --color-brand-dark: #4a0fc0; /* hover state for primary buttons */
+  --color-accent-soft: #fff1e5; /* pale orange pill background */
+  --color-accent-ink: #b34a00; /* orange dark enough to read as text on the pale pill */
+ 
+  --radius-button: 10px;
+  --radius-card: 18px;
+}
+ 
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+ 
+  /*
+    One global, high-contrast focus ring. Using :focus-visible (not :focus)
+    shows it for keyboard users but not on every mouse click.
+  */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+ 
+  /* Smooth anchor scrolling, but only for people who haven't asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+ 
+/*
+  Reusable component styles. Anything repeated across components lives here,
+  once, so the TSX stays about structure and behaviour.
+ 
+  Why @layer components (not base or utilities): Tailwind orders layers
+  base < components < utilities. A utility class on an element therefore always
+  wins over these (e.g. `hidden lg:inline-flex` on a .btn still hides it),
+  with no !important or specificity fights.
+*/
+@layer components {
+  /* Shared page width: header, hero and pricing line up on the same edges. */
+  .container-page {
+    @apply mx-auto w-full max-w-[1120px] px-5 md:px-8;
+  }
+ 
+  /* ---- Buttons: .btn + one size + one variant ---- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-button font-semibold transition-colors;
+  }
+  .btn-sm {
+    @apply h-10 px-5 text-[0.9375rem];
+  }
+  .btn-md {
+    @apply h-12 px-6 text-base;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-outline {
+    @apply border-[1.5px] border-ink bg-white text-ink hover:bg-lavender;
+  }
+ 
+  /* ---- Pills ---- */
+  /* Solid orange pill ("Most popular"). */
+  .badge-pill {
+    @apply rounded-full bg-accent px-3 py-1 text-[0.8125rem] font-semibold text-white;
+  }
+  /* Peach hero eyebrow; text uses the darker accent-ink so it stays readable. */
+  .badge-eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent-ink;
+  }
+ 
+  /* Lavender circle behind the purple check icon (size is set where it's used). */
+  .check-badge {
+    @apply grid shrink-0 place-items-center rounded-full bg-lavender;
+  }
+ 
+  /* ---- Pricing card ---- */
+  .card {
+    @apply relative flex flex-col rounded-card bg-white p-6 md:p-8;
+  }
+  .card-default {
+    @apply border border-line;
+  }
+  .card-highlight {
+    @apply border-2 border-brand shadow-[0_16px_40px_rgba(94,23,235,0.14)];
+  }
+  /* tabular-nums: equal-width digits, so prices don't shift when the toggle swaps them. */
+  .price-amount {
+    @apply text-[2.5rem] leading-none font-extrabold tracking-tight tabular-nums;
+  }
+ 
+  /* ---- Section headings (eyebrow + title + lead paragraph) ---- */
+  .section-eyebrow {
+    @apply text-sm font-bold tracking-widest text-brand uppercase;
+  }
+  .section-title {
+    @apply mt-3 text-[1.75rem] leading-tight font-extrabold tracking-tight text-balance md:text-4xl lg:text-5xl;
+  }
+  .section-lead {
+    @apply mx-auto mt-4 max-w-[40rem] text-lg text-muted text-pretty;
+  }
+ 
+  /* One row in a feature/highlight list: icon + text. */
+  .feature-item {
+    @apply flex items-center gap-3 text-base;
+  }
+}
