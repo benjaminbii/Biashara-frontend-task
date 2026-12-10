@@ -1,75 +1,59 @@
-# React + TypeScript + Vite
+# Biashara Softwares: Frontend Task
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Hero and pricing sections built with React, TypeScript and Tailwind CSS, matching
+the 390 / 768 / 1280 px designs.
 
-Currently, two official plugins are available:
+**Live site:** _add your Vercel/Netlify link here_
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # type-check (tsc) + production build
+npm run lint     # ESLint, including jsx-a11y accessibility rules
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Structure
 
 ```
+src/
+  components/
+    layout/    Header, MobileMenu, Container
+    hero/      Hero, HeroVisual
+    pricing/   Pricing, PricingCard, BillingToggle
+    ui/        Button, Badge, Icons
+  data/        plans.ts, navLinks.ts, hero.ts   (content, kept out of JSX)
+  types/       pricing.ts, nav.ts
+  utils/       formatPrice.ts, cn.ts
+```
+
+## Decisions
+
+- **One card component, data-driven.** The three packages are objects in
+  `data/plans.ts` rendered by a single `PricingCard`. `Plan` is a discriminated
+  union (`fixed` | `custom`), so only fixed plans can have prices and TypeScript
+  enforces it.
+- **Billing toggle state lives in `Pricing`**, the nearest common parent of the toggle
+  and the cards. The toggle is a controlled component, so it cannot drift out of sync.
+- **Accessible mobile menu.** Real `<button>` with `aria-expanded` / `aria-controls`;
+  closes on Escape (focus returns to the button), on link click, and when the window
+  grows to desktop width.
+- **Semantic HTML.** One `<h1>`, landmarks (`header`, `nav`, `main`, labelled
+  `section`s), lists for features, skip link, visible `:focus-visible` ring.
+- **Design tokens** (colours, radii, font) are declared once in `src/index.css`
+  and used as utilities (`bg-brand`, `text-muted`, ...). No raw hex in components.
+- **Performance.** Self-hosted Inter, no icon/UI libraries (inline SVG), mascot image
+  converted from PNG (515 KB) to WebP (42 KB), explicit image width/height to avoid layout shift.
+- **Prices** use one cached `Intl.NumberFormat` (`en-KE`, KES) instead of string
+  concatenation.
+
+## Deploy
+
+Push to GitHub, import the repo in Vercel or Netlify. Both detect Vite automatically
+(build command `npm run build`, output directory `dist`).
+
+## With more time
+
+Component tests (toggle and menu behaviour), a screen-reader pass, and real
+links and a contact flow for the call-to-action buttons.
