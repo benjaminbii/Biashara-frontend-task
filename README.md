@@ -3,7 +3,7 @@
 Hero and pricing sections built with React, TypeScript and Tailwind CSS, matching
 the 390 / 768 / 1280 px designs.
 
-**Live site:** _add your Vercel/Netlify link here_
+**Live site:** https://biashara-frontend-task-three.vercel.app/
 
 ## Run it
 
