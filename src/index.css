@@ -1,10 +1,5 @@
 @import 'tailwindcss';
  
-/*
-  Design tokens from the brief. Declaring them in @theme makes Tailwind
-  generate utilities for them (bg-brand, text-ink, rounded-card, ...), so
-  components never contain raw hex values and a rebrand is a one-file change.
-*/
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
  
@@ -49,11 +44,6 @@
 /*
   Reusable component styles. Anything repeated across components lives here,
   once, so the TSX stays about structure and behaviour.
- 
-  Why @layer components (not base or utilities): Tailwind orders layers
-  base < components < utilities. A utility class on an element therefore always
-  wins over these (e.g. `hidden lg:inline-flex` on a .btn still hides it),
-  with no !important or specificity fights.
 */
 @layer components {
   /* Shared page width: header, hero and pricing line up on the same edges. */
@@ -95,7 +85,7 @@
  
   /* ---- Pricing card ---- */
   .card {
-    @apply relative flex flex-col rounded-card bg-white p-6 md:p-8;
+    @apply relative flex flex-col rounded-card bg-white p-6 md:p-8 md:[&:last-child:nth-child(odd)]:col-span-2 lg:[&:last-child:nth-child(odd)]:col-span-1;
   }
   .card-default {
     @apply border border-line;
